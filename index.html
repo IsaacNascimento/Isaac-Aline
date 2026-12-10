@@ -307,13 +307,18 @@
     }
 
     .video-controls {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 2;
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto auto minmax(3.5rem, 5rem) auto;
       align-items: center;
       gap: 0.65rem;
-      padding: 0.65rem 0.75rem;
+      padding: 1.8rem 0.75rem 0.65rem;
       color: #fff;
-      background: #351e28e8;
+      background: linear-gradient(transparent, #351e28f2);
     }
 
     .video-controls button {
@@ -396,11 +401,12 @@
       align-self: stretch;
       width: 100%;
       min-width: 100%;
-      height: auto;
+      height: 100%;
       aspect-ratio: auto;
       min-height: 0;
       max-height: none;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center;
     }
 
     .dot {
@@ -461,9 +467,14 @@
         border-radius: 0;
       }
 
+      .video-player video {
+        aspect-ratio: auto;
+        max-height: none;
+      }
+
       .video-controls {
         gap: 0.3rem;
-        padding: 0.5rem;
+        padding: 1.5rem 0.5rem 0.5rem;
       }
 
       .video-time {
@@ -685,7 +696,7 @@
     video.addEventListener("play", () => {
       playButton.textContent = "❚❚";
       playButton.setAttribute("aria-label", "Pausar vídeo");
-      audioWasPlaying = !audio.paused;
+      audioWasPlaying = audioWasPlaying || !audio.paused;
       audio.pause();
     });
 
@@ -788,7 +799,16 @@
       audioWasPlaying = false;
     }
 
-    video.addEventListener("pause", resumeSiteMusic);
+    function isVideoFullscreen() {
+      return document.fullscreenElement === videoPlayer ||
+        videoPlayer.classList.contains("is-fullscreen");
+    }
+
+    video.addEventListener("pause", () => {
+      if (!isVideoFullscreen()) {
+        resumeSiteMusic();
+      }
+    });
     video.addEventListener("ended", resumeSiteMusic);
 
     fullscreenButton.addEventListener("click", () => {
@@ -797,11 +817,12 @@
           console.warn("Não foi possível sair da tela cheia:", error);
         });
       } else if (videoPlayer.requestFullscreen) {
-        videoPlayer.requestFullscreen().catch((error) => {
-          videoPlayer.classList.remove("is-fullscreen");
-          console.warn("Não foi possível ativar a tela cheia:", error);
-        });
-        videoPlayer.classList.add("is-fullscreen");
+        videoPlayer.requestFullscreen()
+          .then(() => videoPlayer.classList.add("is-fullscreen"))
+          .catch((error) => {
+            videoPlayer.classList.remove("is-fullscreen");
+            console.warn("Não foi possível ativar a tela cheia:", error);
+          });
       } else if (video.webkitEnterFullscreen) {
         video.webkitEnterFullscreen();
       }

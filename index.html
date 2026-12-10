@@ -393,7 +393,9 @@
     .video-player.is-fullscreen video,
     .video-player:-moz-full-screen video {
       flex: 1;
+      align-self: stretch;
       width: 100%;
+      min-width: 100%;
       height: auto;
       aspect-ratio: auto;
       min-height: 0;
@@ -532,7 +534,7 @@
       <p class="loader-title">Isaac &amp; Aline</p>
       <p class="loader-subtitle">Preparando uma história especial</p>
       <div class="loader-bar" aria-hidden="true"></div>
-      <button class="enter-button" id="enter-button" type="button">Entrar</button>
+      <button class="enter-button" id="enter-button" type="button">Iniciar</button>
     </div>
   </div>
 
@@ -817,7 +819,6 @@
 
     showSlide(0);
     startAutoplay();
-    window.setTimeout(() => pageLoader.classList.add("is-hidden"), 2300);
   </script>
 </body>
 

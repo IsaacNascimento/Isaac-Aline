@@ -100,6 +100,24 @@
       animation: loading 2.3s ease-in-out forwards;
     }
 
+    .enter-button {
+      padding: 0.65rem 1.25rem;
+      border: 1px solid #fff9;
+      border-radius: 999px;
+      color: var(--wine);
+      background: #fff;
+      cursor: pointer;
+      font: 600 0.8rem/1.2 system-ui, sans-serif;
+      box-shadow: 0 0.3rem 1rem #7b294766;
+    }
+
+    .enter-button:focus-visible,
+    .enter-button:hover {
+      background: #fffafc;
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
     @keyframes heartbeat {
       0%, 100% { transform: scale(1); }
       14% { transform: scale(1.12); }
@@ -282,7 +300,7 @@
     .video-player video {
       display: block;
       width: 100%;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 9 / 16;
       max-height: 70vh;
       object-fit: contain;
       background: #351e28;
@@ -377,6 +395,7 @@
       flex: 1;
       width: 100%;
       height: auto;
+      aspect-ratio: auto;
       min-height: 0;
       max-height: none;
       object-fit: contain;
@@ -513,6 +532,7 @@
       <p class="loader-title">Isaac &amp; Aline</p>
       <p class="loader-subtitle">Preparando uma história especial</p>
       <div class="loader-bar" aria-hidden="true"></div>
+      <button class="enter-button" id="enter-button" type="button">Entrar</button>
     </div>
   </div>
 
@@ -622,10 +642,21 @@
     const fullscreenButton = document.querySelector("#fullscreen-button");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pageLoader = document.querySelector("#page-loader");
+    const enterButton = document.querySelector("#enter-button");
     let currentIndex = 0;
     let autoplay;
     let touchStartX = 0;
     let audioWasPlaying = false;
+    let audioStarted = false;
+
+    function startSiteMusic() {
+      if (audioStarted) return;
+      audio.play().then(() => {
+        audioStarted = true;
+      }).catch((error) => {
+        console.warn("A reprodução automática da música foi bloqueada:", error);
+      });
+    }
 
     function formatTime(seconds) {
       if (!Number.isFinite(seconds)) return "0:00";
@@ -777,6 +808,12 @@
     document.addEventListener("fullscreenchange", () => {
       videoPlayer.classList.toggle("is-fullscreen", document.fullscreenElement === videoPlayer);
     });
+
+    enterButton.addEventListener("click", () => {
+      startSiteMusic();
+      pageLoader.classList.add("is-hidden");
+    });
+    document.addEventListener("pointerdown", startSiteMusic, { once: true });
 
     showSlide(0);
     startAutoplay();

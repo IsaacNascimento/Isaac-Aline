@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff8f8" />
+  <title>Isaac &amp; Aline</title>
+  <style>
+    :root {
+      --wine: #8d304f;
+      --rose: #d97791;
+      --cream: #fff8f8;
+      --ink: #351e28;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      place-items: center;
+      overflow-x: hidden;
+      padding: 2rem 1rem;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, #ffdce6 0, transparent 28%),
+        radial-gradient(circle at 85% 85%, #ffe6d8 0, transparent 30%),
+        var(--cream);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 35%, #f8cad8 0, transparent 30%),
+        linear-gradient(145deg, #d97791, #b85472);
+      opacity: 1;
+      transition: opacity 5000ms ease, visibility 5000ms ease;
+    }
+
+    .page-loader.is-hidden {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-content {
+      display: grid;
+      justify-items: center;
+      gap: 0.9rem;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .loader-heart {
+      color: #fff;
+      font-size: 3.2rem;
+      line-height: 1;
+      animation: heartbeat 1.2s ease-in-out infinite;
+      text-shadow: 0 0.35rem 1rem #7b294766;
+    }
+
+    .loader-title {
+      margin: 0;
+      font-size: clamp(1.7rem, 7vw, 2.5rem);
+      font-weight: 400;
+    }
+
+    .loader-subtitle {
+      margin: 0;
+      font: 0.75rem/1.2 system-ui, sans-serif;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .loader-bar {
+      width: min(12rem, 60vw);
+      height: 0.2rem;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #ffffff55;
+    }
+
+    .loader-bar::after {
+      display: block;
+      width: 45%;
+      height: 100%;
+      border-radius: inherit;
+      background: #fff;
+      content: "";
+      animation: loading 2.3s ease-in-out forwards;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.12); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.12); }
+      56% { transform: scale(1); }
+    }
+
+    @keyframes loading {
+      from { transform: translateX(-120%); }
+      to { transform: translateX(245%); }
+    }
+
+    main {
+      width: min(100%, 980px);
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.45rem;
+      color: var(--wine);
+      font: 700 0.75rem/1.2 system-ui, sans-serif;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 1.6rem;
+      color: var(--wine);
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      font-weight: 400;
+    }
+
+    .carousel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 0.35rem;
+      background: #ead9dd;
+      box-shadow: 0 1.5rem 4rem #8d304f26;
+      touch-action: pan-y;
+    }
+
+    .slides {
+      display: flex;
+      width: 100%;
+      transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      margin: 0;
+      aspect-ratio: 16 / 9;
+      min-height: 300px;
+      overflow: hidden;
+    }
+
+    .slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 700ms ease;
+    }
+
+    .slide::after {
+      position: absolute;
+      inset: 35% 0 0;
+      z-index: 1;
+      background: linear-gradient(transparent, #211219d9);
+      content: "";
+      pointer-events: none;
+    }
+
+    .slide figcaption {
+      position: absolute;
+      right: 1rem;
+      bottom: 1.25rem;
+      left: 1rem;
+      z-index: 2;
+      padding: 0.7rem 1rem 0.2rem;
+      color: #fff;
+      font-size: clamp(0.9rem, 2vw, 1.15rem);
+      line-height: 1.35;
+      text-shadow: 0 1px 3px #0008;
+    }
+
+    .control {
+      position: absolute;
+      top: 50%;
+      display: grid;
+      width: 2.8rem;
+      height: 2.8rem;
+      place-items: center;
+      border: 1px solid #fff9;
+      border-radius: 50%;
+      color: var(--wine);
+      background: #fffdfde6;
+      box-shadow: 0 0.25rem 0.75rem #351e2833;
+      cursor: pointer;
+      font-size: 1.8rem;
+      line-height: 1;
+      transform: translateY(-50%);
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .control:hover,
+    .control:focus-visible {
+      background: #fff;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .control:focus-visible,
+    .dot:focus-visible {
+      outline: 3px solid var(--rose);
+      outline-offset: 3px;
+    }
+
+    .previous {
+      left: 1rem;
+    }
+
+    .next {
+      right: 1rem;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+
+    .love-message {
+      margin: 1.5rem auto 0;
+      padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 5vw, 4rem);
+      color: var(--wine);
+      background: linear-gradient(135deg, #f8cbd8, #eeb7ca 52%, #f9dce4);
+      border-radius: 0.75rem;
+      box-shadow: 0 0.75rem 2rem #d9779133;
+      font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      font-size: clamp(1.05rem, 2.6vw, 1.45rem);
+      line-height: 1.7;
+      text-align: center;
+      text-shadow: 0 1px 2px #a84c6d66;
+    }
+
+    .story-video {
+      margin: 1.5rem auto 0;
+      padding: clamp(1.25rem, 4vw, 2rem);
+      color: #fff;
+      background: linear-gradient(145deg, #f8cbd8, #eeb7ca 52%, #f9dce4);
+      border-radius: 0.75rem;
+      box-shadow: 0 0.75rem 2rem #d9779133;
+      text-align: center;
+    }
+
+    .story-video h2 {
+      margin: 0 0 1rem;
+      color: var(--wine);
+      font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      font-size: clamp(1.35rem, 4vw, 1.9rem);
+      font-weight: 400;
+      text-shadow: 0 1px 2px #a84c6d66;
+    }
+
+    .video-player {
+      position: relative;
+      overflow: hidden;
+      background: #351e28;
+      border: 0.3rem solid #fff9;
+      border-radius: 0.5rem;
+      box-shadow: 0 0.5rem 1.5rem #a84c6d33;
+    }
+
+    .video-player video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #351e28;
+    }
+
+    .video-controls {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto minmax(3.5rem, 5rem) auto;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      color: #fff;
+      background: #351e28e8;
+    }
+
+    .video-controls button {
+      display: grid;
+      width: 2rem;
+      height: 2rem;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      color: #fff;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+
+    .video-controls button:hover,
+    .video-controls button:focus-visible {
+      color: #f8cbd8;
+    }
+
+    .video-controls button:focus-visible,
+    .video-controls input:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .video-progress,
+    .video-volume {
+      width: 100%;
+      accent-color: #f0a8bd;
+      cursor: pointer;
+    }
+
+    .video-time {
+      min-width: 4.5rem;
+      font: 0.7rem/1 system-ui, sans-serif;
+      text-align: center;
+    }
+
+    .fullscreen-button {
+      margin-top: 1rem;
+      padding: 0.65rem 1.1rem;
+      border: 1px solid #fff9;
+      border-radius: 999px;
+      color: var(--wine);
+      background: #fff;
+      box-shadow: 0 0.25rem 0.75rem #a84c6d33;
+      cursor: pointer;
+      font: 600 0.8rem/1.2 system-ui, sans-serif;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .fullscreen-button:hover,
+    .fullscreen-button:focus-visible {
+      background: #fffafc;
+      transform: translateY(-2px);
+    }
+
+    .fullscreen-button:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .video-player:fullscreen,
+    .video-player.is-fullscreen,
+    .video-player:-moz-full-screen {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-player:fullscreen video,
+    .video-player.is-fullscreen video,
+    .video-player:-moz-full-screen video {
+      flex: 1;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      object-fit: contain;
+    }
+
+    .dot {
+      width: 1.75rem;
+      height: 0.22rem;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #d8a8b5;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .dot[aria-current="true"] {
+      background: var(--wine);
+      transform: scale(1.35);
+    }
+
+    .hint {
+      margin: 1rem 0 0;
+      color: #765461;
+      font: 0.85rem/1.5 system-ui, sans-serif;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        display: block;
+        padding: max(1.25rem, env(safe-area-inset-top)) 0 1.25rem;
+      }
+
+      main {
+        width: 100%;
+      }
+
+      .eyebrow {
+        margin-bottom: 0.35rem;
+        font-size: 0.65rem;
+      }
+
+      h1 {
+        margin-bottom: 1.1rem;
+        font-size: clamp(2.15rem, 12vw, 3.2rem);
+      }
+
+      .carousel {
+        border-radius: 0;
+        box-shadow: 0 1rem 2.5rem #8d304f26;
+      }
+
+      .love-message {
+        margin: 1.25rem 0 0;
+        border-radius: 0;
+        font-size: 1.05rem;
+      }
+
+      .story-video {
+        margin: 1.25rem 0 0;
+        border-radius: 0;
+      }
+
+      .video-controls {
+        gap: 0.3rem;
+        padding: 0.5rem;
+      }
+
+      .video-time {
+        min-width: 3.8rem;
+        font-size: 0.62rem;
+      }
+
+      .slide {
+        aspect-ratio: 9 / 13;
+        min-height: 0;
+      }
+
+      .slide img {
+        object-position: center;
+      }
+
+      .slide figcaption {
+        right: 0.9rem;
+        bottom: 1.15rem;
+        left: 0.9rem;
+        padding: 0.5rem 0 0;
+        font-size: 0.95rem;
+      }
+
+      .control {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.6rem;
+      }
+
+      .previous {
+        left: 0.75rem;
+      }
+
+      .next {
+        right: 0.75rem;
+      }
+
+      .dots {
+        gap: 0.4rem;
+        margin-top: 0.85rem;
+      }
+
+      .dot {
+        width: 1.35rem;
+      }
+
+      .hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .slides,
+      .control,
+      .dot {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-loader" id="page-loader" role="status" aria-label="Carregando o site">
+    <div class="loader-content">
+      <span class="loader-heart" aria-hidden="true">&hearts;</span>
+      <p class="loader-title">Isaac &amp; Aline</p>
+      <p class="loader-subtitle">Preparando uma história especial</p>
+      <div class="loader-bar" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <audio autoplay loop>
+    <source src="assets/songs/só_nós_dois.mp3" type="audio/mpeg">
+     Your browser does not support the audio tag.
+  </audio>
+
+  <main>
+    <p class="eyebrow">Uma história para guardar</p>
+    <h1>Isaac <span aria-hidden="true">&amp;</span> Aline</h1>
+
+    <section class="carousel" aria-label="Momentos de Isaac e Aline" aria-roledescription="carousel">
+      <div class="slides" aria-live="polite">
+        <figure class="slide" role="group" aria-roledescription="slide" aria-label="1 de 4">
+          <img src="assets/imgs/carousel/isaac_aline_1.jpeg" alt="Isaac e Aline juntos" />
+          <figcaption>Onde tudo fica mais bonito: ao seu lado.</figcaption>
+        </figure>
+        <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 de 4">
+          <img src="assets/imgs/carousel/isaac_aline_2.jpeg" alt="Isaac e Aline sorrindo juntos" />
+          <figcaption>Nosso melhor lugar sempre será juntos.</figcaption>
+        </figure>
+        <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 de 4">
+          <img src="assets/imgs/carousel/isaac_aline_3.jpeg" alt="Isaac e Aline em um momento especial" />
+          <figcaption>Cada momento ao seu lado vira memória.</figcaption>
+        </figure>
+        <figure class="slide" role="group" aria-roledescription="slide" aria-label="4 de 4">
+          <img src="assets/imgs/carousel/isaac_aline_4.jpeg" alt="Isaac e Aline compartilhando um momento" />
+          <figcaption>Que venham todos os nossos próximos capítulos.</figcaption>
+        </figure>
+      </div>
+
+      <button class="control previous" type="button" aria-label="Imagem anterior">&#8249;</button>
+      <button class="control next" type="button" aria-label="Próxima imagem">&#8250;</button>
+    </section>
+
+    <nav class="dots" aria-label="Selecionar imagem"></nav>
+    <p class="hint">Use as setas, os indicadores ou deslize para navegar</p>
+
+    <div class="love-message">
+      Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse quis rutrum metus. Nam risus quam,
+      scelerisque et consequat sit amet, posuere mattis ligula. Phasellus rhoncus ex nibh, ac cursus ligula feugiat eu.
+      Donec vel sodales augue. Nam nulla massa, malesuada luctus laoreet vitae, bibendum scelerisque turpis. Nam
+      bibendum elit ac feugiat iaculis. Sed condimentum tincidunt erat, vel dictum mi accumsan quis. Aenean posuere ante
+      nisi, et lacinia mi cursus nec. Duis ac malesuada eros. Ut placerat mattis leo, eget posuere ex vulputate a.
+      Maecenas vulputate ultricies neque, at iaculis dui suscipit id. Fusce vel ex at diam tempus sodales a interdum
+      tortor. Nunc lacinia lectus in pretium aliquet. Nunc lorem est, lobortis at nunc eu, ultricies luctus libero. Ut
+      eget felis imperdiet, aliquam risus a, egestas ipsum.
+
+      Phasellus sit amet euismod libero. Morbi mollis, nulla nec sollicitudin feugiat, sapien orci consequat nibh, vitae
+      blandit nulla quam ut mauris. Cras maximus ante in eros scelerisque, id ultricies quam commodo. In hac habitasse
+      platea dictumst. Mauris non est vel massa lobortis mollis sit amet in lectus. Phasellus vel ipsum ipsum. Quisque
+      mollis fermentum risus non condimentum. In sit amet lacus quam. Curabitur aliquam diam lectus, vel vehicula mi
+      pulvinar vel. Proin at ex pretium, congue sapien ac, laoreet nunc. In eu tellus a dolor porttitor efficitur. Nulla
+      risus odio, euismod sed consectetur quis, iaculis et elit. Suspendisse pulvinar sed lorem vitae pulvinar.
+
+      Sed ac convallis turpis, id vehicula lectus. Etiam at consequat mauris. Nam luctus convallis nulla, vel luctus leo
+      porttitor ac. Nunc lobortis dui eu commodo viverra. Nullam ultrices sem et erat commodo, et egestas neque rutrum.
+      Nunc tincidunt cursus sapien sed viverra. In tristique et metus eget tincidunt. Mauris ac ante nec quam fermentum
+      imperdiet. Sed enim quam, hendrerit eu felis ac, egestas gravida orci. Nam egestas, libero vel porttitor
+      dignissim, elit turpis auctor nibh, id pretium arcu justo quis orci. Aenean tincidunt risus vel massa elementum,
+      tempus maximus mi dignissim. Curabitur id nibh vitae elit ultrices aliquam in non orci.
+
+      Maecenas vitae aliquam arcu. Quisque placerat hendrerit enim sed pellentesque. Phasellus commodo ipsum sed ligula
+      congue, nec tincidunt urna dignissim. Nam magna augue, viverra nec lorem ut, pretium egestas nisl. Nunc ipsum
+      diam, egestas a porttitor eget, efficitur at orci. Cras sollicitudin magna quis porttitor luctus. Sed mi diam,
+      consectetur non leo a, porttitor fermentum risus. Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      Vestibulum tincidunt nunc a est maximus pellentesque. Quisque pretium sem at odio imperdiet hendrerit. Que a nossa
+      história continue sendo escrita com carinho, sorrisos e muitos momentos
+      especiais.
+    </div>
+
+    <section class="story-video" aria-labelledby="story-video-title">
+      <h2 id="story-video-title">Nossa história em um vídeo...</h2>
+      <div class="video-player" id="video-player">
+        <video id="story-video-player" playsinline preload="metadata">
+          <source src="assets/videos/nossa_historia_web.mp4" type="video/mp4" />
+          Seu navegador não suporta a reprodução de vídeos.
+        </video>
+        <div class="video-controls" aria-label="Controles do vídeo">
+          <button id="play-button" type="button" aria-label="Reproduzir vídeo">&#9654;</button>
+          <input class="video-progress" id="video-progress" type="range" min="0" max="100" value="0" aria-label="Progresso do vídeo" />
+          <span class="video-time" id="video-time">0:00 / 0:00</span>
+          <button id="mute-button" type="button" aria-label="Ativar som">&#128266;</button>
+          <input class="video-volume" id="video-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+          <button id="fullscreen-button" type="button" aria-label="Assistir em tela cheia">&#x26F6;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const carousel = document.querySelector(".carousel");
+    const slides = document.querySelector(".slides");
+    const slideItems = [...document.querySelectorAll(".slide")];
+    const dots = document.querySelector(".dots");
+    const previousButton = document.querySelector(".previous");
+    const nextButton = document.querySelector(".next");
+    const audio = document.querySelector("audio");
+    const video = document.querySelector("#story-video-player");
+    const videoPlayer = document.querySelector("#video-player");
+    const playButton = document.querySelector("#play-button");
+    const progress = document.querySelector("#video-progress");
+    const videoTime = document.querySelector("#video-time");
+    const muteButton = document.querySelector("#mute-button");
+    const volume = document.querySelector("#video-volume");
+    const fullscreenButton = document.querySelector("#fullscreen-button");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pageLoader = document.querySelector("#page-loader");
+    let currentIndex = 0;
+    let autoplay;
+    let touchStartX = 0;
+    let audioWasPlaying = false;
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds)) return "0:00";
+      const minutes = Math.floor(seconds / 60);
+      const remainingSeconds = Math.floor(seconds % 60).toString().padStart(2, "0");
+      return `${minutes}:${remainingSeconds}`;
+    }
+
+    function updateVideoProgress() {
+      progress.value = video.duration ? (video.currentTime / video.duration) * 100 : 0;
+      videoTime.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    }
+
+    playButton.addEventListener("click", () => {
+      if (video.paused) {
+        video.play().catch((error) => {
+          console.warn("Não foi possível reproduzir o vídeo:", error);
+        });
+      } else {
+        video.pause();
+      }
+    });
+
+    video.addEventListener("play", () => {
+      playButton.textContent = "❚❚";
+      playButton.setAttribute("aria-label", "Pausar vídeo");
+      audioWasPlaying = !audio.paused;
+      audio.pause();
+    });
+
+    video.addEventListener("pause", () => {
+      playButton.textContent = "▶";
+      playButton.setAttribute("aria-label", "Reproduzir vídeo");
+    });
+
+    video.addEventListener("loadedmetadata", updateVideoProgress);
+    video.addEventListener("timeupdate", updateVideoProgress);
+    video.addEventListener("ended", () => {
+      progress.value = 100;
+      resumeSiteMusic();
+    });
+
+    progress.addEventListener("input", () => {
+      if (video.duration) {
+        video.currentTime = (Number(progress.value) / 100) * video.duration;
+      }
+    });
+
+    muteButton.addEventListener("click", () => {
+      video.muted = !video.muted;
+      muteButton.textContent = video.muted ? "🔇" : "🔊";
+      muteButton.setAttribute("aria-label", video.muted ? "Ativar som" : "Silenciar vídeo");
+    });
+
+    volume.addEventListener("input", () => {
+      video.volume = Number(volume.value);
+      video.muted = video.volume === 0;
+      muteButton.textContent = video.muted ? "🔇" : "🔊";
+    });
+
+    slideItems.forEach((slide, index) => {
+      const dot = document.createElement("button");
+      dot.className = "dot";
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Ir para a imagem ${index + 1}`);
+      dot.addEventListener("click", () => showSlide(index));
+      dots.append(dot);
+    });
+
+    function showSlide(index) {
+      currentIndex = (index + slideItems.length) % slideItems.length;
+      const slideOffset = currentIndex * carousel.clientWidth;
+      slides.style.transform = `translate3d(-${slideOffset}px, 0, 0)`;
+      slideItems.forEach((slide, slideIndex) => {
+        slide.setAttribute("aria-hidden", slideIndex === currentIndex ? "false" : "true");
+      });
+      [...dots.children].forEach((dot, dotIndex) => {
+        dot.setAttribute("aria-current", dotIndex === currentIndex ? "true" : "false");
+      });
+    }
+
+    function nextSlide() {
+      showSlide(currentIndex + 1);
+    }
+
+    function startAutoplay() {
+      if (!reducedMotion.matches) {
+        clearInterval(autoplay);
+        autoplay = setInterval(nextSlide, 5000);
+      }
+    }
+
+    previousButton.addEventListener("click", () => {
+      showSlide(currentIndex - 1);
+      startAutoplay();
+    });
+    nextButton.addEventListener("click", () => {
+      nextSlide();
+      startAutoplay();
+    });
+    carousel.addEventListener("mouseenter", () => clearInterval(autoplay));
+    carousel.addEventListener("mouseleave", startAutoplay);
+    carousel.addEventListener("focusin", () => clearInterval(autoplay));
+    carousel.addEventListener("focusout", startAutoplay);
+    carousel.addEventListener("touchstart", (event) => {
+      touchStartX = event.changedTouches[0].clientX;
+    }, {passive: true});
+    carousel.addEventListener("touchend", (event) => {
+      const distance = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(distance) > 45) {
+        distance < 0 ? nextSlide() : showSlide(currentIndex - 1);
+        startAutoplay();
+      }
+    }, {passive: true});
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") showSlide(currentIndex - 1);
+      if (event.key === "ArrowRight") nextSlide();
+    });
+    window.addEventListener("resize", () => showSlide(currentIndex));
+
+    function resumeSiteMusic() {
+      if (audioWasPlaying) {
+        audio.play().catch((error) => {
+          console.warn("Não foi possível retomar a música automaticamente:", error);
+        });
+      }
+      audioWasPlaying = false;
+    }
+
+    video.addEventListener("pause", resumeSiteMusic);
+    video.addEventListener("ended", resumeSiteMusic);
+
+    fullscreenButton.addEventListener("click", () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch((error) => {
+          console.warn("Não foi possível sair da tela cheia:", error);
+        });
+      } else if (videoPlayer.requestFullscreen) {
+        videoPlayer.requestFullscreen().catch((error) => {
+          videoPlayer.classList.remove("is-fullscreen");
+          console.warn("Não foi possível ativar a tela cheia:", error);
+        });
+        videoPlayer.classList.add("is-fullscreen");
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      videoPlayer.classList.toggle("is-fullscreen", document.fullscreenElement === videoPlayer);
+    });
+
+    showSlide(0);
+    startAutoplay();
+    window.setTimeout(() => pageLoader.classList.add("is-hidden"), 2300);
+  </script>
+</body>
+
+</html>
